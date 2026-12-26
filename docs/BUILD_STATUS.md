@@ -1,8 +1,9 @@
-# Pixora Pharma — Build Status & Architectural Decisions
+# RxPulse — Build Status & Architectural Decisions
 
 > **Last Updated:** 2026-12-26
+> **System Name:** RxPulse
 > **Workspace:** `PHARMACEUTICAL _ISTRIBUTION_ERP` (Modular Laravel 13 Monolith + React 19 / TypeScript / Inertia.js)
-> **Demo Branding:** Pixora Pharma (configurable per tenant/company)
+> **Demo Company Branding:** Pixora Pharma (configurable per tenant/company)
 > **Demo Defaults:** English (`en`), `PKR`, `Asia/Karachi`, Urdu (`ur` RTL) translation & layout scaffolding ready.
 
 ---

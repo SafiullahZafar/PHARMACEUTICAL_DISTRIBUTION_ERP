@@ -1,4 +1,4 @@
-# Pixora Pharma ERP — Manual Demo & Acceptance Script
+# RxPulse — Manual Demo & Acceptance Script (Demo Company: Pixora Pharma)
 
 ## 1. Local Setup Commands
 

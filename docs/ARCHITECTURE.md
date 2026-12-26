@@ -1,4 +1,4 @@
-# Pixora Pharma — System Architecture, ER Diagram, State Machines & Posting Matrix
+# RxPulse — System Architecture, ER Diagram, State Machines & Posting Matrix
 
 ## 1. Modular Monolith Architecture
 

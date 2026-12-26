@@ -3,7 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title inertia>{{ config('app.name', 'Pixora Pharma ERP') }}</title>
+        <title inertia>{{ config('app.name', 'RxPulse') }}</title>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|noto-nastaliq-urdu:400,700&display=swap" rel="stylesheet" />
         @viteReactRefresh
@@ -14,4 +15,3 @@
         @inertia
     </body>
 </html>
-
