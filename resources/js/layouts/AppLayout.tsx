@@ -157,7 +157,7 @@ function SidebarContent({ url, locale, companyName, user, onClose }: SidebarProp
                                         href={item.href}
                                         onClick={onClose}
                                         className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all ${
-                                            active ? 'shadow-sm' : 'hover:bg-white/8'
+                                            active ? 'shadow-sm' : ''
                                         }`}
                                         style={
                                             active
@@ -168,6 +168,18 @@ function SidebarContent({ url, locale, companyName, user, onClose }: SidebarProp
                                                   }
                                                 : { color: 'rgba(255,255,255,0.82)' }
                                         }
+                                        onMouseEnter={e => {
+                                            if (!active) {
+                                                (e.currentTarget as HTMLAnchorElement).style.color = '#ffffff';
+                                                (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.08)';
+                                            }
+                                        }}
+                                        onMouseLeave={e => {
+                                            if (!active) {
+                                                (e.currentTarget as HTMLAnchorElement).style.color = 'rgba(255,255,255,0.82)';
+                                                (e.currentTarget as HTMLAnchorElement).style.background = 'transparent';
+                                            }
+                                        }}
                                     >
                                         <Icon
                                             className="h-4 w-4 shrink-0"
@@ -228,15 +240,19 @@ function SidebarContent({ url, locale, companyName, user, onClose }: SidebarProp
                         color: 'rgba(255,255,255,0.85)',
                     }}
                     onMouseEnter={e => {
-                        (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,181,153,0.22)';
-                        (e.currentTarget as HTMLButtonElement).style.color = '#fff';
+                        const btn = e.currentTarget as HTMLButtonElement;
+                        btn.style.background = 'rgba(220,38,38,0.85)';
+                        btn.style.border = '1px solid rgba(220,38,38,0.6)';
+                        btn.style.color = '#ffffff';
                     }}
                     onMouseLeave={e => {
-                        (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,181,153,0.12)';
-                        (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.85)';
+                        const btn = e.currentTarget as HTMLButtonElement;
+                        btn.style.background = 'rgba(255,181,153,0.12)';
+                        btn.style.border = '1px solid rgba(255,181,153,0.25)';
+                        btn.style.color = 'rgba(255,255,255,0.85)';
                     }}
                 >
-                    <LogOut className="h-3.5 w-3.5" style={{ color: '#FFB599' }} aria-hidden="true" />
+                    <LogOut className="h-3.5 w-3.5" style={{ color: 'inherit' }} aria-hidden="true" />
                     <span>{t('common.sign_out', locale)}</span>
                 </button>
             </div>
