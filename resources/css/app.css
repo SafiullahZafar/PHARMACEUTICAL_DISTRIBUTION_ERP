@@ -50,7 +50,7 @@
     }
 }
 
-/* ── Custom scrollbar ────────────────────────────────────── */
+/* ── Global scrollbar (page-level, Webkit) ───────────────── */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -66,10 +66,25 @@
 ::-webkit-scrollbar-thumb:hover {
     background: #ff9470;
 }
-/* Firefox */
-* {
+/* Firefox – page level */
+html {
     scrollbar-width: thin;
     scrollbar-color: #FFB599 #FFEBE1;
+}
+
+/* ── Sidebar nav scrollbar (Webkit) ─────────────────────── */
+nav[aria-label="Primary Navigation"]::-webkit-scrollbar {
+    width: 4px;
+}
+nav[aria-label="Primary Navigation"]::-webkit-scrollbar-track {
+    background: transparent;
+}
+nav[aria-label="Primary Navigation"]::-webkit-scrollbar-thumb {
+    background: rgba(255,181,153,0.4);
+    border-radius: 999px;
+}
+nav[aria-label="Primary Navigation"]::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,181,153,0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {
