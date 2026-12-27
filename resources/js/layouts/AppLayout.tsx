@@ -314,51 +314,66 @@ export default function AppLayout({ title, children }: PropsWithChildren<{ title
 
             {/* Main content */}
             <div className="flex min-w-0 flex-1 flex-col">
-                {/* Top Header */}
+                {/* ── Top Header ──────────────────────────────────────── */}
                 <header
-                    className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 px-4 backdrop-blur-md lg:px-6"
+                    className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 px-4 lg:px-6"
                     style={{
-                        background: 'rgba(255,235,225,0.92)',
-                        borderBottom: '1px solid rgba(255,181,153,0.35)',
+                        background: 'rgba(255,252,250,0.95)',
+                        borderBottom: '1px solid rgba(255,181,153,0.2)',
+                        backdropFilter: 'blur(12px)',
+                        WebkitBackdropFilter: 'blur(12px)',
+                        boxShadow: '0 1px 0 rgba(255,181,153,0.12)',
                     }}
                 >
-                    <div className="flex items-center gap-3">
+                    {/* Left — mobile menu + page title */}
+                    <div className="flex min-w-0 items-center gap-3">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(true)}
-                            className="rounded-xl p-2 transition lg:hidden"
-                            style={{ border: '1px solid rgba(255,181,153,0.4)', color: '#7a260f' }}
+                            className="shrink-0 rounded-xl p-2 transition lg:hidden"
+                            style={{ border: '1px solid rgba(255,181,153,0.35)', color: '#7a260f', background: 'white' }}
                             aria-label="Open navigation"
                         >
-                            <Menu className="h-5 w-5" />
+                            <Menu className="h-4 w-4" />
                         </button>
-                        <div>
-                            <h1 className="truncate text-base font-bold tracking-tight" style={{ color: '#111111' }}>
-                                {title ?? 'RxPulse'}
-                            </h1>
-                            <div className="hidden text-[11px] sm:block" style={{ color: '#8c5537' }}>
-                                RxPulse · {company?.name}
+
+                        {/* Divider */}
+                        <div className="hidden h-6 w-px lg:block" style={{ background: 'rgba(255,181,153,0.3)' }} />
+
+                        {/* Page title breadcrumb */}
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 text-xs" style={{ color: '#8c5537' }}>
+                                <span className="font-medium" style={{ color: '#FFB599' }}>RxPulse</span>
+                                <span style={{ color: 'rgba(255,181,153,0.5)' }}>›</span>
+                                <span className="truncate font-semibold" style={{ color: '#111111' }}>
+                                    {title ?? 'Dashboard'}
+                                </span>
+                            </div>
+                            <div className="mt-0.5 text-[10px] font-medium" style={{ color: '#8c5537' }}>
+                                {company?.name}
+                                {branch?.name ? <span style={{ color: 'rgba(255,181,153,0.6)' }}> · {branch.name}</span> : null}
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    {/* Right — selectors + user */}
+                    <div className="flex shrink-0 items-center gap-2">
                         {props.context.available_companies.length > 0 && (
                             <select
                                 aria-label="Active Company"
                                 value={company?.id ?? ''}
                                 onChange={(e) => handleCompanyChange(e.target.value)}
-                                className="hidden rounded-xl px-3 py-1.5 text-xs font-medium transition sm:block"
+                                className="hidden rounded-xl px-3 py-1.5 text-xs font-medium sm:block"
                                 style={{
-                                    border: '1px solid rgba(255,181,153,0.5)',
-                                    background: 'rgba(255,255,255,0.7)',
+                                    border: '1px solid rgba(255,181,153,0.3)',
+                                    background: 'white',
                                     color: '#3d261a',
+                                    outline: 'none',
+                                    cursor: 'pointer',
                                 }}
                             >
                                 {props.context.available_companies.map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                        {c.name} ({c.code})
-                                    </option>
+                                    <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
                                 ))}
                             </select>
                         )}
@@ -368,20 +383,47 @@ export default function AppLayout({ title, children }: PropsWithChildren<{ title
                                 aria-label="Active Branch"
                                 value={branch?.id ?? ''}
                                 onChange={(e) => handleBranchChange(e.target.value)}
-                                className="rounded-xl px-3 py-1.5 text-xs font-medium transition"
+                                className="hidden rounded-xl px-3 py-1.5 text-xs font-medium sm:block"
                                 style={{
-                                    border: '1px solid rgba(255,181,153,0.5)',
-                                    background: 'rgba(255,255,255,0.7)',
+                                    border: '1px solid rgba(255,181,153,0.3)',
+                                    background: 'white',
                                     color: '#3d261a',
+                                    outline: 'none',
+                                    cursor: 'pointer',
                                 }}
                             >
                                 {props.context.available_branches.map((b) => (
-                                    <option key={b.id} value={b.id}>
-                                        {b.name}
-                                    </option>
+                                    <option key={b.id} value={b.id}>{b.name}</option>
                                 ))}
                             </select>
                         )}
+
+                        {/* Divider */}
+                        <div className="h-6 w-px" style={{ background: 'rgba(255,181,153,0.25)' }} />
+
+                        {/* User chip */}
+                        <div
+                            className="flex items-center gap-2 rounded-xl px-2.5 py-1.5"
+                            style={{
+                                background: 'white',
+                                border: '1px solid rgba(255,181,153,0.3)',
+                            }}
+                        >
+                            <div
+                                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                                style={{ background: 'linear-gradient(135deg,#FFB599 0%,#ff7347 100%)', color: '#fff' }}
+                            >
+                                {user?.name?.charAt(0) ?? 'U'}
+                            </div>
+                            <div className="hidden sm:block">
+                                <div className="text-xs font-semibold leading-none" style={{ color: '#111111' }}>
+                                    {user?.name}
+                                </div>
+                                <div className="mt-0.5 text-[10px] capitalize leading-none" style={{ color: '#8c5537' }}>
+                                    {user?.role?.replaceAll('_', ' ')}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </header>
 
