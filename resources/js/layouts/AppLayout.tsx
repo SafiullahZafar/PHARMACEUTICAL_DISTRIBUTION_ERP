@@ -140,8 +140,10 @@ function SidebarContent({ url, locale, companyName, user, enabledModules, onClos
     const groups = user?.is_super_admin ? superAdminNavGroups : navGroups;
 
     return (
-        <div className="flex h-full flex-col bg-slate-950 text-slate-200">
-            <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-4">
+        <div className="flex h-full flex-col" style={{ background: 'linear-gradient(180deg, #2a1a10 0%, #3d261a 100%)' }}>
+
+            {/* ── Logo header ─────────────────────────────── */}
+            <div className="flex h-16 shrink-0 items-center justify-between px-4" style={{ borderBottom: '1px solid rgba(255,181,153,0.15)' }}>
                 <Link href={user?.is_super_admin ? '/admin/dashboard' : '/dashboard'} className="min-w-0">
                     <RxPulseLogo size="sm" subtitle={user?.is_super_admin ? 'Super Admin Console' : companyName} dark />
                 </Link>
@@ -149,7 +151,8 @@ function SidebarContent({ url, locale, companyName, user, enabledModules, onClos
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+                        className="rounded-lg p-1.5 transition lg:hidden"
+                        style={{ color: '#FFB599' }}
                         aria-label="Close navigation"
                     >
                         <X className="h-5 w-5" />
@@ -157,7 +160,12 @@ function SidebarContent({ url, locale, companyName, user, enabledModules, onClos
                 )}
             </div>
 
-            <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Primary Navigation">
+            {/* ── Scrollable nav ─────────────────────────── */}
+            <nav
+                className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4"
+                aria-label="Primary Navigation"
+                style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,181,153,0.4) transparent' }}
+            >
                 {groups.map((group) => {
                     const visibleItems = group.items.filter(
                         (item) => !item.module || enabledModules.includes(item.module)
@@ -166,7 +174,10 @@ function SidebarContent({ url, locale, companyName, user, enabledModules, onClos
 
                     return (
                         <div key={group.title}>
-                            <div className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                            <div
+                                className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-widest"
+                                style={{ color: 'rgba(255,181,153,0.45)' }}
+                            >
                                 {group.title}
                             </div>
                             <div className="space-y-0.5">
@@ -181,14 +192,28 @@ function SidebarContent({ url, locale, companyName, user, enabledModules, onClos
                                             key={item.href}
                                             href={item.href}
                                             onClick={onClose}
-                                            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all ${
+                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all"
+                                            style={
                                                 active
-                                                    ? 'bg-gradient-to-r from-teal-600 to-teal-700 text-white shadow-sm'
-                                                    : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-                                            }`}
+                                                    ? { background: 'linear-gradient(135deg,#FFB599 0%,#ff7347 100%)', color: '#111111' }
+                                                    : { color: 'rgba(255,255,255,0.82)' }
+                                            }
+                                            onMouseEnter={e => {
+                                                if (!active) {
+                                                    (e.currentTarget as HTMLAnchorElement).style.color = '#ffffff';
+                                                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.08)';
+                                                }
+                                            }}
+                                            onMouseLeave={e => {
+                                                if (!active) {
+                                                    (e.currentTarget as HTMLAnchorElement).style.color = 'rgba(255,255,255,0.82)';
+                                                    (e.currentTarget as HTMLAnchorElement).style.background = 'transparent';
+                                                }
+                                            }}
                                         >
                                             <Icon
-                                                className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`}
+                                                className="h-4 w-4 shrink-0"
+                                                style={{ color: active ? '#111111' : 'rgba(255,181,153,0.75)' }}
                                                 aria-hidden="true"
                                             />
                                             <span className="truncate">
@@ -203,24 +228,45 @@ function SidebarContent({ url, locale, companyName, user, enabledModules, onClos
                 })}
             </nav>
 
-            <div className="border-t border-slate-800/80 bg-slate-900/50 p-3">
-                <div className="mb-2.5 flex items-center gap-2.5 px-1.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-600/20 text-xs font-bold text-teal-400 ring-1 ring-teal-500/30">
+            {/* ── User info ───────────────────────────────── */}
+            <div className="shrink-0 px-3 py-3" style={{ borderTop: '1px solid rgba(255,181,153,0.15)' }}>
+                <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
+                    <div
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                        style={{ background: 'linear-gradient(135deg,#FFB599 0%,#ff7347 100%)', color: '#fff' }}
+                    >
                         {user?.name?.charAt(0) ?? 'U'}
                     </div>
-                    <div className="min-w-0 text-xs">
-                        <div className="truncate font-semibold text-slate-100">{user?.name}</div>
-                        <div className="truncate capitalize text-slate-400">
+                    <div className="min-w-0 flex-1 text-xs">
+                        <div className="truncate font-semibold" style={{ color: 'rgba(255,255,255,0.9)' }}>{user?.name}</div>
+                        <div className="truncate capitalize" style={{ color: 'rgba(255,181,153,0.6)' }}>
                             {user?.role?.replaceAll('_', ' ')}
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* ── Sign-out ────────────────────────────────── */}
+            <div className="shrink-0 px-3 pb-3">
                 <button
                     type="button"
                     onClick={() => router.post('/logout')}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition"
+                    style={{ background: 'rgba(255,181,153,0.12)', border: '1px solid rgba(255,181,153,0.25)', color: 'rgba(255,255,255,0.85)' }}
+                    onMouseEnter={e => {
+                        const b = e.currentTarget as HTMLButtonElement;
+                        b.style.background = 'rgba(220,38,38,0.85)';
+                        b.style.border = '1px solid rgba(220,38,38,0.6)';
+                        b.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={e => {
+                        const b = e.currentTarget as HTMLButtonElement;
+                        b.style.background = 'rgba(255,181,153,0.12)';
+                        b.style.border = '1px solid rgba(255,181,153,0.25)';
+                        b.style.color = 'rgba(255,255,255,0.85)';
+                    }}
                 >
-                    <LogOut className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <LogOut className="h-3.5 w-3.5" style={{ color: 'inherit' }} aria-hidden="true" />
                     <span>{t('common.sign_out', locale)}</span>
                 </button>
             </div>
