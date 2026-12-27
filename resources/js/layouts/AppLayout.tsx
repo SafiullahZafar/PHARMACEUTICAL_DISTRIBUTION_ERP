@@ -284,7 +284,7 @@ export default function AppLayout({ title, children }: PropsWithChildren<{ title
     };
 
     return (
-        <div dir={rtl ? 'rtl' : 'ltr'} className="flex min-h-screen" style={{ background: '#FFEBE1', color: '#111111' }}>
+        <div dir={rtl ? 'rtl' : 'ltr'} className="flex min-h-screen" style={{ background: '#FFF8F5', color: '#111111' }}>
             {/* Desktop Sidebar */}
             <aside
                 className="no-print hidden w-64 shrink-0 lg:flex lg:flex-col"

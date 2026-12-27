@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Activity,
     AlertTriangle,
     ArrowUpRight,
     Banknote,
@@ -9,13 +10,12 @@ import {
     Package,
     Receipt,
     RotateCcw,
+    Scale,
     ShieldAlert,
     ShieldCheck,
     Truck,
     TrendingUp,
     Wallet,
-    Activity,
-    Scale,
 } from 'lucide-react';
 import {
     Bar,
@@ -103,52 +103,68 @@ interface Props {
 }
 
 /* ─── Shared style tokens ────────────────────────────────── */
-const card = {
-    background: 'white',
-    border: '1px solid rgba(255,181,153,0.25)',
-} as const;
-
-const th = { color: '#8c5537' } as const;
+const card = { background: 'white', border: '1px solid rgba(255,181,153,0.2)' } as const;
+const th   = { color: '#8c5537' } as const;
 const rowB = { borderBottom: '1px solid rgba(255,181,153,0.1)' } as const;
 
 /* ─── Stat tile ─────────────────────────────────────────── */
 function StatTile({
-    label, value, sub, href, icon: Icon, accent, currency,
+    label, value, sub, href, icon: Icon, currency,
 }: {
     label: string;
     value: number;
     sub: string;
     href: string;
     icon: React.ElementType;
-    accent: string;
     currency: string;
 }) {
     return (
         <Link
             href={href}
-            className="group flex flex-col justify-between rounded-2xl p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            style={{ ...card, borderTop: `4px solid ${accent}` }}
+            className="flex flex-col justify-between rounded-2xl p-4 transition hover:-translate-y-0.5"
+            style={{
+                background: 'white',
+                border: '1px solid rgba(255,181,153,0.18)',
+                boxShadow: '0 1px 3px rgba(255,115,71,0.06), 0 1px 2px rgba(0,0,0,0.04)',
+            }}
+            onMouseEnter={e => {
+                (e.currentTarget as HTMLAnchorElement).style.boxShadow =
+                    '0 4px 16px rgba(255,115,71,0.12), 0 2px 6px rgba(0,0,0,0.06)';
+            }}
+            onMouseLeave={e => {
+                (e.currentTarget as HTMLAnchorElement).style.boxShadow =
+                    '0 1px 3px rgba(255,115,71,0.06), 0 1px 2px rgba(0,0,0,0.04)';
+            }}
         >
-            <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: '#8c5537' }}>
-                    {label}
-                </span>
+            {/* Icon + label row */}
+            <div className="flex items-start justify-between gap-2">
                 <span
-                    className="flex h-7 w-7 items-center justify-center rounded-lg"
-                    style={{ background: '#fff5f0', color: accent }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                    style={{ background: 'rgba(255,181,153,0.12)' }}
                 >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4" style={{ color: '#FFB599' }} />
                 </span>
+                <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'rgba(255,181,153,0.4)' }} />
             </div>
-            <div className="mt-3">
-                <div className="text-xl font-bold tracking-tight" style={{ color: '#111111' }}>
-                    <Money amount={value} currency={currency} />
-                </div>
-                <div className="mt-1 flex items-center justify-between">
-                    <span className="text-[11px]" style={{ color: '#8c5537' }}>{sub}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" style={{ color: 'rgba(255,181,153,0.5)' }} />
-                </div>
+
+            {/* Value */}
+            <div className="mt-3 text-[22px] font-bold tracking-tight leading-none" style={{ color: '#111111' }}>
+                <Money amount={value} currency={currency} />
             </div>
+
+            {/* Label + sub */}
+            <div className="mt-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: '#3d261a' }}>
+                    {label}
+                </div>
+                <div className="mt-0.5 text-[11px]" style={{ color: '#8c5537' }}>{sub}</div>
+            </div>
+
+            {/* Bottom accent bar */}
+            <div
+                className="mt-3 h-0.5 w-full rounded-full"
+                style={{ background: 'linear-gradient(90deg, rgba(255,181,153,0.5) 0%, rgba(255,181,153,0.05) 100%)' }}
+            />
         </Link>
     );
 }
@@ -159,21 +175,11 @@ function SectionHead({ title, linkHref, linkLabel }: { title: string; linkHref?:
         <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-bold" style={{ color: '#111111' }}>{title}</h2>
             {linkHref && (
-                <Link href={linkHref} className="text-xs font-semibold transition hover:underline" style={{ color: '#FFB599' }}>
+                <Link href={linkHref} className="text-xs font-semibold hover:underline" style={{ color: '#FFB599' }}>
                     {linkLabel ?? 'View all'}
                 </Link>
             )}
         </div>
-    );
-}
-
-/* ─── Custom donut label ─────────────────────────────────── */
-function DonutLabel({ cx, cy, label, value }: any) {
-    return (
-        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" style={{ fontSize: 11, fill: '#3d261a', fontWeight: 600 }}>
-            <tspan x={cx} dy="-0.4em">{label}</tspan>
-            <tspan x={cx} dy="1.4em" style={{ fontSize: 13, fill: '#111111' }}>{value}</tspan>
-        </text>
     );
 }
 
@@ -190,33 +196,33 @@ export default function OwnerDashboard({
     const { props } = usePage<SharedProps>();
     const currency = props.context.company?.base_currency ?? 'PKR';
 
-    /* ---- KPI rows ---- */
+    /* ---- KPI data — no accent field needed anymore ---- */
     const financialKpis = [
-        { label: 'Net Sales',       value: metrics.net_sales,          href: '/sales/invoices',         sub: `Returns ${metrics.sales_returns}`,                               icon: Receipt,     accent: '#FFB599' },
-        { label: 'Gross Profit',    value: metrics.gross_profit,       href: '/accounting/ledger',      sub: metrics.gross_margin_pct != null ? `Margin ${metrics.gross_margin_pct}%` : 'No margin data', icon: TrendingUp,  accent: '#ff9470' },
-        { label: 'Net Profit',      value: metrics.net_profit,         href: '/accounting/ledger',      sub: `Expenses: ${formatMoney(metrics.operating_expenses, currency)}`,  icon: Landmark,    accent: '#ff7347' },
-        { label: 'Receivables (AR)',value: metrics.accounts_receivable,href: '/sales/invoices',         sub: 'Open customer balances',                                         icon: Wallet,      accent: '#e85a2d' },
+        { label: 'Net Sales',        value: metrics.net_sales,            href: '/sales/invoices',         sub: `Returns: ${formatMoney(metrics.sales_returns, currency)}`,                                              icon: Receipt      },
+        { label: 'Gross Profit',     value: metrics.gross_profit,         href: '/accounting/ledger',      sub: metrics.gross_margin_pct != null ? `Margin: ${metrics.gross_margin_pct}%` : 'No margin data',           icon: TrendingUp   },
+        { label: 'Net Profit',       value: metrics.net_profit,           href: '/accounting/ledger',      sub: `Expenses: ${formatMoney(metrics.operating_expenses, currency)}`,                                        icon: Landmark     },
+        { label: 'Receivables (AR)', value: metrics.accounts_receivable,  href: '/sales/invoices',         sub: 'Open customer balances',                                                                               icon: Wallet       },
     ];
 
     const cashKpis = [
-        { label: 'Cash in Till',    value: metrics.cash_in_till,       href: '/treasury/rider-custody', sub: `Bank: ${formatMoney(metrics.bank_cash, currency)}`,               icon: Banknote,    accent: '#c44420' },
-        { label: 'Rider Custody',   value: metrics.rider_custody,      href: '/treasury/rider-custody', sub: 'Pending handover',                                               icon: Truck,       accent: '#9e3317' },
-        { label: 'Payables (AP)',   value: metrics.accounts_payable,   href: '/payables/bills',         sub: `GRNI: ${formatMoney(metrics.grni, currency)}`,                   icon: ClipboardList,accent: '#7a260f' },
-        { label: 'Total Equity',    value: metrics.total_equity,       href: '/accounting/ledger',      sub: `Liabilities: ${formatMoney(metrics.total_liabilities, currency)}`,icon: Scale,      accent: '#553422' },
+        { label: 'Cash in Till',  value: metrics.cash_in_till,       href: '/treasury/rider-custody', sub: `Bank: ${formatMoney(metrics.bank_cash, currency)}`,                icon: Banknote     },
+        { label: 'Rider Custody', value: metrics.rider_custody,      href: '/treasury/rider-custody', sub: 'Pending handover',                                                icon: Truck        },
+        { label: 'Payables (AP)', value: metrics.accounts_payable,   href: '/payables/bills',         sub: `GRNI: ${formatMoney(metrics.grni, currency)}`,                    icon: ClipboardList},
+        { label: 'Total Equity',  value: metrics.total_equity,       href: '/accounting/ledger',      sub: `Liabilities: ${formatMoney(metrics.total_liabilities, currency)}`, icon: Scale        },
     ];
 
-    /* ---- Profitability bar chart ---- */
+    /* ---- Bar chart ---- */
     const profitData = [
-        { name: 'Gross Sales', v: metrics.gross_sales },
-        { name: 'Net Sales',   v: metrics.net_sales },
-        { name: 'COGS',        v: metrics.net_cogs },
-        { name: 'Gross Profit',v: metrics.gross_profit },
-        { name: 'Expenses',    v: metrics.operating_expenses },
-        { name: 'Net Profit',  v: metrics.net_profit },
+        { name: 'Gross Sales',  v: metrics.gross_sales },
+        { name: 'Net Sales',    v: metrics.net_sales },
+        { name: 'COGS',         v: metrics.net_cogs },
+        { name: 'Gross Profit', v: metrics.gross_profit },
+        { name: 'Expenses',     v: metrics.operating_expenses },
+        { name: 'Net Profit',   v: metrics.net_profit },
     ];
     const barColors = ['#FFB599', '#ff9470', '#e85a2d', '#c44420', '#7a260f', '#3d261a'];
 
-    /* ---- Stock donut ---- */
+    /* ---- Donut ---- */
     const stockPie = [
         { name: 'Saleable',   value: metrics.stock_qty.saleable,   color: '#FFB599' },
         { name: 'Available',  value: metrics.stock_qty.available,  color: '#ff7347' },
@@ -224,30 +230,23 @@ export default function OwnerDashboard({
         { name: 'In Transit', value: metrics.stock_qty.in_transit, color: '#93c5fd' },
     ].filter(d => d.value > 0);
 
-    const totalStockQty =
-        metrics.stock_qty.saleable + metrics.stock_qty.held + metrics.stock_qty.in_transit;
+    const totalStockQty = metrics.stock_qty.saleable + metrics.stock_qty.held + metrics.stock_qty.in_transit;
 
-    /* ---- Exception count badge ---- */
     const exceptionCount = pendingQuarantineCount + openDiscrepancies.length + activeRecalls.length;
 
     return (
         <AppLayout title="Owner Command Center">
 
-            {/* ══ SYSTEM STATUS BAR ══════════════════════════════════ */}
+            {/* ══ STATUS BAR ══════════════════════════════════════════ */}
             <div
                 className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3"
-                style={{ background: 'white', border: '1px solid rgba(255,181,153,0.3)' }}
+                style={{ background: 'white', border: '1px solid rgba(255,181,153,0.2)' }}
             >
                 <div className="flex flex-wrap items-center gap-5 text-xs" style={{ color: '#8c5537' }}>
                     <span>Platform: <strong style={{ color: '#111111' }}>RxPulse</strong></span>
                     <span>Currency: <strong style={{ color: '#111111' }}>{currency}</strong></span>
                     <span>Timezone: <strong style={{ color: '#111111' }}>{props.context.company?.timezone}</strong></span>
-                    <span>
-                        Total Assets:{' '}
-                        <strong style={{ color: '#111111' }}>
-                            <Money amount={metrics.total_assets} currency={currency} />
-                        </strong>
-                    </span>
+                    <span>Total Assets: <strong style={{ color: '#111111' }}><Money amount={metrics.total_assets} currency={currency} /></strong></span>
                 </div>
                 <div className="flex items-center gap-2">
                     {exceptionCount > 0 && (
@@ -256,40 +255,136 @@ export default function OwnerDashboard({
                             style={{ background: '#fef2f2', color: '#7f1d1d', border: '1px solid #fecaca' }}
                         >
                             <AlertTriangle className="h-3.5 w-3.5" />
-                            {exceptionCount} exception{exceptionCount !== 1 ? 's' : ''} need attention
+                            {exceptionCount} exception{exceptionCount !== 1 ? 's' : ''}
                         </span>
                     )}
                     <span
                         className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-                        style={
-                            metrics.gl_balanced
-                                ? { background: '#f0fdf4', color: '#14532d', border: '1px solid #bbf7d0' }
-                                : { background: '#fef2f2', color: '#7f1d1d', border: '1px solid #fecaca' }
-                        }
+                        style={metrics.gl_balanced
+                            ? { background: '#f0fdf4', color: '#14532d', border: '1px solid #bbf7d0' }
+                            : { background: '#fef2f2', color: '#7f1d1d', border: '1px solid #fecaca' }}
                     >
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        {metrics.gl_balanced
-                            ? `GL Balanced · ${metrics.journal_count} journals`
-                            : 'GL Out of Balance'}
+                        {metrics.gl_balanced ? `GL Balanced · ${metrics.journal_count} journals` : 'GL Out of Balance'}
                     </span>
                 </div>
             </div>
 
             {/* ══ ROW 1 — FINANCIAL KPIs ══════════════════════════════ */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {financialKpis.map(k => (
-                    <StatTile key={k.label} {...k} currency={currency} />
-                ))}
+                {financialKpis.map(k => <StatTile key={k.label} {...k} currency={currency} />)}
             </div>
 
-            {/* ══ ROW 2 — CASH / BALANCE SHEET KPIs ══════════════════ */}
+            {/* ══ ROW 2 — CASH / BALANCE KPIs ════════════════════════ */}
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {cashKpis.map(k => (
-                    <StatTile key={k.label} {...k} currency={currency} />
-                ))}
+                {cashKpis.map(k => <StatTile key={k.label} {...k} currency={currency} />)}
             </div>
 
-            {/* ══ ROW 3 — CHARTS ══════════════════════════════════════ */}
+            {/* ══ ROW 3 — EXCEPTIONS + EXPIRY + QUICK ACTIONS ════════ */}
+            <div className="mt-5 grid gap-5 lg:grid-cols-3">
+
+                {/* Exceptions */}
+                <div className="rounded-2xl p-5 shadow-sm" style={card}>
+                    <div className="mb-3 flex items-center gap-2">
+                        <Activity className="h-4 w-4" style={{ color: '#FFB599' }} />
+                        <h2 className="text-sm font-bold" style={{ color: '#111111' }}>Operational Exceptions</h2>
+                        {exceptionCount > 0 && (
+                            <span className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: '#fef2f2', color: '#dc2626' }}>
+                                {exceptionCount}
+                            </span>
+                        )}
+                    </div>
+                    <div className="space-y-2">
+                        {pendingQuarantineCount > 0 && (
+                            <Link href="/quality/release" className="flex items-center justify-between rounded-xl p-3 text-xs font-medium transition hover:opacity-90" style={{ border: '1px solid #fde68a', background: '#fffbeb', color: '#78350f' }}>
+                                <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 shrink-0" />{pendingQuarantineCount} GRN(s) in QA Queue</span>
+                                <span className="font-semibold underline">Review</span>
+                            </Link>
+                        )}
+                        {openDiscrepancies.map(d => (
+                            <Link key={d.id} href="/treasury/rider-custody" className="flex items-center justify-between rounded-xl p-3 text-xs font-medium transition hover:opacity-90" style={{ border: '1px solid #fecaca', background: '#fef2f2', color: '#7f1d1d' }}>
+                                <span className="flex items-center gap-1.5"><AlertTriangle className="h-4 w-4 shrink-0" />{d.rider?.name}: short <Money amount={d.discrepancy_amount} currency={currency} /></span>
+                                <span className="font-semibold underline">Resolve</span>
+                            </Link>
+                        ))}
+                        {activeRecalls.map(r => (
+                            <Link key={r.id} href="/recalls" className="flex items-center justify-between rounded-xl p-3 text-xs font-medium transition hover:opacity-90" style={{ border: '1px solid #fecaca', background: '#fef2f2', color: '#7f1d1d' }}>
+                                <span className="flex items-center gap-1.5"><ShieldAlert className="h-4 w-4 shrink-0" />Recall {r.recall_number}</span>
+                                <span className="font-semibold">{r.buyer_outstanding_qty} at buyers</span>
+                            </Link>
+                        ))}
+                        {exceptionCount === 0 && (
+                            <div className="rounded-xl p-4 text-center text-xs" style={{ border: '1px dashed rgba(255,181,153,0.35)', color: '#8c5537' }}>
+                                All clear — no open exceptions ✓
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Expiring lots */}
+                <div className="rounded-2xl p-5 shadow-sm" style={card}>
+                    <SectionHead title="Expiring Lots (Next 150 Days)" linkHref="/lots" linkLabel="All lots" />
+                    {expiringLots.length === 0 ? (
+                        <div className="rounded-xl p-4 text-center text-xs" style={{ border: '1px dashed rgba(255,181,153,0.35)', color: '#8c5537' }}>
+                            No lots approaching expiry ✓
+                        </div>
+                    ) : (
+                        <div className="space-y-1.5">
+                            {expiringLots.map(lot => (
+                                <div key={lot.id} className="flex items-center justify-between rounded-xl px-3 py-2 text-xs" style={{ background: '#FFF8F5', border: '1px solid rgba(255,181,153,0.2)' }}>
+                                    <div>
+                                        <Link href={`/lots/${lot.id}`} className="font-semibold hover:underline" style={{ color: '#c44420' }}>{lot.product?.name}</Link>
+                                        <div style={{ color: '#8c5537' }}>Batch: {lot.batch_number}</div>
+                                    </div>
+                                    <div className="rounded-lg px-2 py-1 text-[10px] font-bold tabular-nums" style={{ background: 'rgba(255,181,153,0.2)', color: '#7a260f' }}>
+                                        {lot.expiry_date}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                {/* Quick actions */}
+                <div className="rounded-2xl p-5 shadow-sm" style={card}>
+                    <div className="mb-3 flex items-center gap-2">
+                        <Activity className="h-4 w-4" style={{ color: '#FFB599' }} />
+                        <h2 className="text-sm font-bold" style={{ color: '#111111' }}>Quick Actions</h2>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { label: 'New Order',    href: '/sales/orders/create',    icon: Receipt      },
+                            { label: 'Receive GRN',  href: '/receiving',              icon: Package      },
+                            { label: 'QA Release',   href: '/quality/release',        icon: ShieldCheck  },
+                            { label: 'Dispatch',     href: '/dispatch',               icon: Truck        },
+                            { label: 'Handover',     href: '/treasury/rider-custody', icon: Banknote     },
+                            { label: 'Post Expense', href: '/expenses',               icon: ClipboardList},
+                            { label: 'Lot Register', href: '/lots',                   icon: Activity     },
+                            { label: 'Audit Trail',  href: '/ops/audit-trail',        icon: RotateCcw    },
+                        ].map(({ label, href, icon: Icon }) => (
+                            <Link key={label} href={href} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition hover:opacity-90" style={{ background: '#FFF8F5', border: '1px solid rgba(255,181,153,0.3)', color: '#3d261a' }}>
+                                <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: '#FFB599' }} />
+                                {label}
+                            </Link>
+                        ))}
+                    </div>
+                    {activeRecalls.length > 0 && (
+                        <div className="mt-3 rounded-xl p-3 text-xs" style={{ background: '#fef2f2', border: '1px solid #fecaca' }}>
+                            <div className="mb-1.5 flex items-center gap-1.5 font-bold" style={{ color: '#7f1d1d' }}>
+                                <ShieldAlert className="h-3.5 w-3.5" /> Active Recalls
+                            </div>
+                            {activeRecalls.map(r => (
+                                <div key={r.id} className="flex justify-between" style={{ color: '#7f1d1d' }}>
+                                    <span>{r.lot?.product?.name} · {r.lot?.batch_number}</span>
+                                    <span className="font-semibold">{r.buyer_outstanding_qty} out</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* ══ ROW 4 — CHARTS ══════════════════════════════════════ */}
             <div className="mt-5 grid gap-5 lg:grid-cols-3">
 
                 {/* Profitability bar */}
@@ -299,33 +394,15 @@ export default function OwnerDashboard({
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={profitData} barCategoryGap="30%">
                                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,181,153,0.15)" vertical={false} />
-                                <XAxis
-                                    dataKey="name"
-                                    tick={{ fontSize: 10, fill: '#8c5537' }}
-                                    axisLine={false}
-                                    tickLine={false}
-                                />
-                                <YAxis
-                                    tick={{ fontSize: 10, fill: '#8c5537' }}
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`}
-                                />
+                                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#8c5537' }} axisLine={false} tickLine={false} />
+                                <YAxis tick={{ fontSize: 10, fill: '#8c5537' }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
                                 <Tooltip
                                     cursor={{ fill: 'rgba(255,181,153,0.07)' }}
-                                    contentStyle={{
-                                        borderRadius: 12,
-                                        border: '1px solid rgba(255,181,153,0.3)',
-                                        background: 'white',
-                                        color: '#111111',
-                                        fontSize: 12,
-                                    }}
+                                    contentStyle={{ borderRadius: 12, border: '1px solid rgba(255,181,153,0.3)', background: 'white', color: '#111111', fontSize: 12 }}
                                     formatter={(v: number) => [formatMoney(v, currency), 'Amount']}
                                 />
                                 <Bar dataKey="v" radius={[6, 6, 0, 0]}>
-                                    {profitData.map((_, i) => (
-                                        <Cell key={i} fill={barColors[i % barColors.length]} />
-                                    ))}
+                                    {profitData.map((_, i) => <Cell key={i} fill={barColors[i % barColors.length]} />)}
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
@@ -338,78 +415,44 @@ export default function OwnerDashboard({
                     <div className="relative h-44 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
-                                <Pie
-                                    data={stockPie}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={52}
-                                    outerRadius={76}
-                                    dataKey="value"
-                                    paddingAngle={3}
-                                >
-                                    {stockPie.map((entry, i) => (
-                                        <Cell key={i} fill={entry.color} />
-                                    ))}
+                                <Pie data={stockPie} cx="50%" cy="50%" innerRadius={52} outerRadius={76} dataKey="value" paddingAngle={3}>
+                                    {stockPie.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                                 </Pie>
-                                <Tooltip
-                                    contentStyle={{
-                                        borderRadius: 10,
-                                        border: '1px solid rgba(255,181,153,0.3)',
-                                        background: 'white',
-                                        fontSize: 11,
-                                    }}
-                                />
+                                <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid rgba(255,181,153,0.3)', background: 'white', fontSize: 11 }} />
                             </PieChart>
                         </ResponsiveContainer>
-                        {/* Centre label */}
-                        <div
-                            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
-                            style={{ color: '#111111' }}
-                        >
+                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center" style={{ color: '#111111' }}>
                             <span className="text-xl font-bold">{totalStockQty.toLocaleString()}</span>
                             <span className="text-[10px]" style={{ color: '#8c5537' }}>total units</span>
                         </div>
                     </div>
-                    {/* Legend */}
                     <div className="mt-3 grid grid-cols-2 gap-1.5">
                         {stockPie.map(d => (
                             <div key={d.name} className="flex items-center gap-1.5 text-xs" style={{ color: '#3d261a' }}>
                                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: d.color }} />
                                 <span className="truncate">{d.name}</span>
-                                <span className="ml-auto font-semibold tabular-nums" style={{ color: '#111111' }}>
-                                    {d.value.toLocaleString()}
-                                </span>
+                                <span className="ml-auto font-semibold tabular-nums" style={{ color: '#111111' }}>{d.value.toLocaleString()}</span>
                             </div>
                         ))}
                     </div>
-                    {/* Inventory value sub-row */}
-                    <div
-                        className="mt-3 grid grid-cols-3 gap-1 rounded-xl p-2.5 text-center text-[10px]"
-                        style={{ background: '#fff5f0', border: '1px solid rgba(255,181,153,0.2)' }}
-                    >
+                    <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl p-2.5 text-center text-[10px]" style={{ background: '#FFF8F5', border: '1px solid rgba(255,181,153,0.2)' }}>
                         <div>
                             <div style={{ color: '#8c5537' }}>Saleable</div>
-                            <div className="font-bold" style={{ color: '#c44420' }}>
-                                <Money amount={metrics.inventory_saleable_value} currency={currency} />
-                            </div>
+                            <div className="font-bold" style={{ color: '#c44420' }}><Money amount={metrics.inventory_saleable_value} currency={currency} /></div>
                         </div>
                         <div>
                             <div style={{ color: '#8c5537' }}>QA Hold</div>
-                            <div className="font-bold" style={{ color: '#78350f' }}>
-                                <Money amount={metrics.inventory_quarantine_value} currency={currency} />
-                            </div>
+                            <div className="font-bold" style={{ color: '#78350f' }}><Money amount={metrics.inventory_quarantine_value} currency={currency} /></div>
                         </div>
                         <div>
                             <div style={{ color: '#8c5537' }}>Transit</div>
-                            <div className="font-bold" style={{ color: '#1e3a5f' }}>
-                                <Money amount={metrics.inventory_transit_value} currency={currency} />
-                            </div>
+                            <div className="font-bold" style={{ color: '#1e3a5f' }}><Money amount={metrics.inventory_transit_value} currency={currency} /></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* ══ ROW 4 — ORDERS + OVERDUE INVOICES ═══════════════════ */}
+            {/* ══ ROW 4 — ORDERS + INVOICES ═══════════════════════════ */}
             <div className="mt-5 grid gap-5 lg:grid-cols-2">
 
                 {/* Recent orders */}
@@ -439,23 +482,17 @@ export default function OwnerDashboard({
                                     <td className="py-2.5 pr-3 font-semibold" style={{ color: '#111111' }}>{o.order_number}</td>
                                     <td className="py-2.5 pr-3 text-xs" style={{ color: '#3d261a' }}>{o.customer?.name}</td>
                                     <td className="py-2.5 pr-3"><StatusBadge status={o.status} /></td>
-                                    <td className="py-2.5 text-right tabular-nums" style={{ color: '#111111' }}>
-                                        <Money amount={o.grand_total} currency={currency} />
-                                    </td>
+                                    <td className="py-2.5 text-right tabular-nums" style={{ color: '#111111' }}><Money amount={o.grand_total} currency={currency} /></td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
-                    <Link
-                        href="/sales/orders"
-                        className="mt-3 block text-center text-xs font-semibold transition hover:underline"
-                        style={{ color: '#FFB599' }}
-                    >
+                    <Link href="/sales/orders" className="mt-3 block text-center text-xs font-semibold hover:underline" style={{ color: '#FFB599' }}>
                         View all orders →
                     </Link>
                 </div>
 
-                {/* Overdue / open invoices */}
+                {/* Open invoices */}
                 <div className="rounded-2xl p-5 shadow-sm" style={card}>
                     <SectionHead title="Open & Overdue Invoices" linkHref="/sales/invoices" linkLabel="All invoices" />
                     <table className="w-full text-left text-sm">
@@ -469,207 +506,27 @@ export default function OwnerDashboard({
                         </thead>
                         <tbody>
                             {overdueInvoices.map(inv => {
-                                const bal =
-                                    Number(inv.grand_total) -
-                                    Number(inv.amount_paid) -
-                                    Number(inv.amount_credited);
+                                const bal = Number(inv.grand_total) - Number(inv.amount_paid) - Number(inv.amount_credited);
                                 return (
                                     <tr key={inv.id} style={rowB}>
                                         <td className="py-2.5 pr-3 font-semibold">
-                                            <Link
-                                                href={`/sales/invoices/${inv.id}`}
-                                                className="hover:underline"
-                                                style={{ color: '#c44420' }}
-                                            >
+                                            <Link href={`/sales/invoices/${inv.id}`} className="hover:underline" style={{ color: '#c44420' }}>
                                                 {inv.invoice_number}
                                             </Link>
                                         </td>
                                         <td className="py-2.5 pr-3 text-xs" style={{ color: '#3d261a' }}>{inv.customer?.name}</td>
                                         <td className="py-2.5 pr-3"><StatusBadge status={inv.status} /></td>
-                                        <td className="py-2.5 text-right font-semibold tabular-nums" style={{ color: '#dc2626' }}>
-                                            <Money amount={bal} currency={currency} />
-                                        </td>
+                                        <td className="py-2.5 text-right font-semibold tabular-nums" style={{ color: '#dc2626' }}><Money amount={bal} currency={currency} /></td>
                                     </tr>
                                 );
                             })}
                             {overdueInvoices.length === 0 && (
                                 <tr>
-                                    <td
-                                        colSpan={4}
-                                        className="py-6 text-center text-xs"
-                                        style={{ color: '#8c5537' }}
-                                    >
-                                        No open invoices 🎉
-                                    </td>
+                                    <td colSpan={4} className="py-6 text-center text-xs" style={{ color: '#8c5537' }}>No open invoices 🎉</td>
                                 </tr>
                             )}
                         </tbody>
                     </table>
-                </div>
-            </div>
-
-            {/* ══ ROW 5 — EXCEPTIONS + EXPIRY ═════════════════════════ */}
-            <div className="mt-5 grid gap-5 lg:grid-cols-3">
-
-                {/* Operational exceptions */}
-                <div className="rounded-2xl p-5 shadow-sm" style={card}>
-                    <div className="mb-3 flex items-center gap-2">
-                        <Activity className="h-4 w-4" style={{ color: '#FFB599' }} />
-                        <h2 className="text-sm font-bold" style={{ color: '#111111' }}>Operational Exceptions</h2>
-                        {exceptionCount > 0 && (
-                            <span
-                                className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold"
-                                style={{ background: '#fef2f2', color: '#dc2626' }}
-                            >
-                                {exceptionCount}
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="space-y-2">
-                        {pendingQuarantineCount > 0 && (
-                            <Link
-                                href="/quality/release"
-                                className="flex items-center justify-between rounded-xl p-3 text-xs font-medium transition hover:opacity-90"
-                                style={{ border: '1px solid #fde68a', background: '#fffbeb', color: '#78350f' }}
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <ShieldCheck className="h-4 w-4 shrink-0" />
-                                    {pendingQuarantineCount} GRN(s) in QA Queue
-                                </span>
-                                <span className="font-semibold underline">Review</span>
-                            </Link>
-                        )}
-
-                        {openDiscrepancies.map(d => (
-                            <Link
-                                key={d.id}
-                                href="/treasury/rider-custody"
-                                className="flex items-center justify-between rounded-xl p-3 text-xs font-medium transition hover:opacity-90"
-                                style={{ border: '1px solid #fecaca', background: '#fef2f2', color: '#7f1d1d' }}
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                                    {d.rider?.name}: short{' '}
-                                    <Money amount={d.discrepancy_amount} currency={currency} />
-                                </span>
-                                <span className="font-semibold underline">Resolve</span>
-                            </Link>
-                        ))}
-
-                        {activeRecalls.map(r => (
-                            <Link
-                                key={r.id}
-                                href="/recalls"
-                                className="flex items-center justify-between rounded-xl p-3 text-xs font-medium transition hover:opacity-90"
-                                style={{ border: '1px solid #fecaca', background: '#fef2f2', color: '#7f1d1d' }}
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <ShieldAlert className="h-4 w-4 shrink-0" />
-                                    Recall {r.recall_number}
-                                </span>
-                                <span className="font-semibold">{r.buyer_outstanding_qty} at buyers</span>
-                            </Link>
-                        ))}
-
-                        {exceptionCount === 0 && (
-                            <div
-                                className="rounded-xl p-4 text-center text-xs"
-                                style={{ border: '1px dashed rgba(255,181,153,0.35)', color: '#8c5537' }}
-                            >
-                                All clear — no open exceptions ✓
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* Expiring lots */}
-                <div className="rounded-2xl p-5 shadow-sm" style={card}>
-                    <SectionHead title="Expiring Lots (Next 150 Days)" linkHref="/lots" linkLabel="All lots" />
-                    {expiringLots.length === 0 ? (
-                        <div
-                            className="rounded-xl p-4 text-center text-xs"
-                            style={{ border: '1px dashed rgba(255,181,153,0.35)', color: '#8c5537' }}
-                        >
-                            No lots approaching expiry ✓
-                        </div>
-                    ) : (
-                        <div className="space-y-1.5">
-                            {expiringLots.map(lot => (
-                                <div
-                                    key={lot.id}
-                                    className="flex items-center justify-between rounded-xl px-3 py-2 text-xs"
-                                    style={{ background: '#fff5f0', border: '1px solid rgba(255,181,153,0.2)' }}
-                                >
-                                    <div>
-                                        <Link
-                                            href={`/lots/${lot.id}`}
-                                            className="font-semibold hover:underline"
-                                            style={{ color: '#c44420' }}
-                                        >
-                                            {lot.product?.name}
-                                        </Link>
-                                        <div style={{ color: '#8c5537' }}>Batch: {lot.batch_number}</div>
-                                    </div>
-                                    <div
-                                        className="rounded-lg px-2 py-1 text-[10px] font-bold tabular-nums"
-                                        style={{ background: 'rgba(255,181,153,0.2)', color: '#7a260f' }}
-                                    >
-                                        {lot.expiry_date}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-                {/* Quick links / system summary */}
-                <div className="rounded-2xl p-5 shadow-sm" style={card}>
-                    <div className="mb-3 flex items-center gap-2">
-                        <Activity className="h-4 w-4" style={{ color: '#FFB599' }} />
-                        <h2 className="text-sm font-bold" style={{ color: '#111111' }}>Quick Actions</h2>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                        {[
-                            { label: 'New Order',      href: '/sales/orders/create',    icon: Receipt },
-                            { label: 'Receive GRN',    href: '/receiving',              icon: Package },
-                            { label: 'QA Release',     href: '/quality/release',        icon: ShieldCheck },
-                            { label: 'Dispatch',       href: '/dispatch',               icon: Truck },
-                            { label: 'Handover',       href: '/treasury/rider-custody', icon: Banknote },
-                            { label: 'Post Expense',   href: '/expenses',               icon: ClipboardList },
-                            { label: 'Lot Register',   href: '/lots',                   icon: Activity },
-                            { label: 'Audit Trail',    href: '/ops/audit-trail',        icon: RotateCcw },
-                        ].map(({ label, href, icon: Icon }) => (
-                            <Link
-                                key={label}
-                                href={href}
-                                className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition hover:opacity-90"
-                                style={{ background: '#fff5f0', border: '1px solid rgba(255,181,153,0.3)', color: '#3d261a' }}
-                            >
-                                <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: '#FFB599' }} />
-                                {label}
-                            </Link>
-                        ))}
-                    </div>
-
-                    {/* Recall summary strip */}
-                    {activeRecalls.length > 0 && (
-                        <div
-                            className="mt-3 rounded-xl p-3 text-xs"
-                            style={{ background: '#fef2f2', border: '1px solid #fecaca' }}
-                        >
-                            <div className="mb-1.5 flex items-center gap-1.5 font-bold" style={{ color: '#7f1d1d' }}>
-                                <ShieldAlert className="h-3.5 w-3.5" /> Active Recalls
-                            </div>
-                            {activeRecalls.map(r => (
-                                <div key={r.id} className="flex justify-between" style={{ color: '#7f1d1d' }}>
-                                    <span>{r.lot?.product?.name} · {r.lot?.batch_number}</span>
-                                    <span className="font-semibold">{r.buyer_outstanding_qty} out</span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
                 </div>
             </div>
 

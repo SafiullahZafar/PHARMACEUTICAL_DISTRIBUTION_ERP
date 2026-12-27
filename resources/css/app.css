@@ -31,7 +31,7 @@
 
 @layer base {
     body {
-        background-color: #FFEBE1;
+        background-color: #FFF8F5;
         color: #111111;
     }
 
@@ -56,7 +56,7 @@
     height: 6px;
 }
 ::-webkit-scrollbar-track {
-    background: #FFEBE1;
+    background: #FFF8F5;
     border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb {
@@ -69,7 +69,7 @@
 /* Firefox – page level */
 html {
     scrollbar-width: thin;
-    scrollbar-color: #FFB599 #FFEBE1;
+    scrollbar-color: #FFB599 #FFF8F5;
 }
 
 /* ── Sidebar nav scrollbar (Webkit) ─────────────────────── */
