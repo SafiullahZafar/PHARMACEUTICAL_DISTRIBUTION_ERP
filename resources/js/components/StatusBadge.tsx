@@ -7,42 +7,47 @@ import {
     XCircle,
 } from 'lucide-react';
 
-const statusConfig: Record<string, { label: string; classes: string; Icon: any }> = {
-    released: { label: 'Released', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: CheckCircle2 },
-    verified: { label: 'Verified', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: CheckCircle2 },
-    paid: { label: 'Paid', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: CheckCircle2 },
-    delivered: { label: 'Delivered', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: CheckCircle2 },
-    approved: { label: 'Approved', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: CheckCircle2 },
-    posted: { label: 'Posted', classes: 'bg-teal-50 text-teal-700 border-teal-200', Icon: CheckCircle2 },
-    confirmed: { label: 'Confirmed', classes: 'bg-teal-50 text-teal-700 border-teal-200', Icon: CheckCircle2 },
-    matched: { label: 'Matched', classes: 'bg-teal-50 text-teal-700 border-teal-200', Icon: CheckCircle2 },
-    quarantine: { label: 'Quarantine', classes: 'bg-amber-50 text-amber-800 border-amber-200', Icon: Clock },
-    quarantined: { label: 'Quarantined', classes: 'bg-amber-50 text-amber-800 border-amber-200', Icon: Clock },
-    partially_paid: { label: 'Partial Paid', classes: 'bg-amber-50 text-amber-800 border-amber-200', Icon: Clock },
-    partially_handed_over: { label: 'Partial Handover', classes: 'bg-amber-50 text-amber-800 border-amber-200', Icon: Clock },
-    partial: { label: 'Partial Delivery', classes: 'bg-amber-50 text-amber-800 border-amber-200', Icon: AlertTriangle },
-    dispatched: { label: 'Dispatched', classes: 'bg-sky-50 text-sky-700 border-sky-200', Icon: Truck },
-    in_transit: { label: 'In Transit', classes: 'bg-sky-50 text-sky-700 border-sky-200', Icon: Truck },
-    discrepancy_open: { label: 'Discrepancy Open', classes: 'bg-rose-50 text-rose-700 border-rose-200', Icon: AlertTriangle },
-    recalled: { label: 'Recalled', classes: 'bg-rose-50 text-rose-700 border-rose-200', Icon: ShieldAlert },
-    active: { label: 'Active Recall', classes: 'bg-rose-50 text-rose-700 border-rose-200', Icon: ShieldAlert },
-    cancelled: { label: 'Cancelled', classes: 'bg-slate-100 text-slate-600 border-slate-200', Icon: XCircle },
-    closed: { label: 'Closed', classes: 'bg-slate-100 text-slate-700 border-slate-200', Icon: CheckCircle2 },
+const statusConfig: Record<string, { label: string; bg: string; text: string; border: string; Icon: any }> = {
+    released:               { label: 'Released',          bg: '#f0fdf4', text: '#14532d', border: '#bbf7d0', Icon: CheckCircle2 },
+    verified:               { label: 'Verified',          bg: '#f0fdf4', text: '#14532d', border: '#bbf7d0', Icon: CheckCircle2 },
+    paid:                   { label: 'Paid',              bg: '#f0fdf4', text: '#14532d', border: '#bbf7d0', Icon: CheckCircle2 },
+    delivered:              { label: 'Delivered',         bg: '#f0fdf4', text: '#14532d', border: '#bbf7d0', Icon: CheckCircle2 },
+    approved:               { label: 'Approved',          bg: '#f0fdf4', text: '#14532d', border: '#bbf7d0', Icon: CheckCircle2 },
+    posted:                 { label: 'Posted',            bg: '#fff5f0', text: '#7a260f', border: '#FFB599', Icon: CheckCircle2 },
+    confirmed:              { label: 'Confirmed',         bg: '#fff5f0', text: '#7a260f', border: '#FFB599', Icon: CheckCircle2 },
+    matched:                { label: 'Matched',           bg: '#fff5f0', text: '#7a260f', border: '#FFB599', Icon: CheckCircle2 },
+    quarantine:             { label: 'Quarantine',        bg: '#fffbeb', text: '#78350f', border: '#fde68a', Icon: Clock },
+    quarantined:            { label: 'Quarantined',       bg: '#fffbeb', text: '#78350f', border: '#fde68a', Icon: Clock },
+    partially_paid:         { label: 'Partial Paid',      bg: '#fffbeb', text: '#78350f', border: '#fde68a', Icon: Clock },
+    partially_handed_over:  { label: 'Partial Handover',  bg: '#fffbeb', text: '#78350f', border: '#fde68a', Icon: Clock },
+    partial:                { label: 'Partial Delivery',  bg: '#fffbeb', text: '#78350f', border: '#fde68a', Icon: AlertTriangle },
+    dispatched:             { label: 'Dispatched',        bg: '#eff6ff', text: '#1e3a5f', border: '#bfdbfe', Icon: Truck },
+    in_transit:             { label: 'In Transit',        bg: '#eff6ff', text: '#1e3a5f', border: '#bfdbfe', Icon: Truck },
+    discrepancy_open:       { label: 'Discrepancy Open',  bg: '#fef2f2', text: '#7f1d1d', border: '#fecaca', Icon: AlertTriangle },
+    recalled:               { label: 'Recalled',          bg: '#fef2f2', text: '#7f1d1d', border: '#fecaca', Icon: ShieldAlert },
+    active:                 { label: 'Active Recall',     bg: '#fef2f2', text: '#7f1d1d', border: '#fecaca', Icon: ShieldAlert },
+    cancelled:              { label: 'Cancelled',         bg: '#f8f4f1', text: '#6b5748', border: '#e8d8cc', Icon: XCircle },
+    closed:                 { label: 'Closed',            bg: '#f8f4f1', text: '#6b5748', border: '#e8d8cc', Icon: CheckCircle2 },
+    saleable:               { label: 'Saleable',          bg: '#fff5f0', text: '#7a260f', border: '#FFB599', Icon: CheckCircle2 },
 };
 
 export function StatusBadge({ status }: { status: string }) {
     const cfg = statusConfig[status] ?? {
         label: status.replaceAll('_', ' '),
-        classes: 'bg-slate-100 text-slate-700 border-slate-200',
+        bg: '#f8f4f1',
+        text: '#6b5748',
+        border: '#e8d8cc',
         Icon: Clock,
     };
     const Icon = cfg.Icon;
 
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${cfg.classes}`}>
+        <span
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+            style={{ background: cfg.bg, color: cfg.text, border: `1px solid ${cfg.border}` }}
+        >
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{cfg.label}</span>
         </span>
     );
 }
-

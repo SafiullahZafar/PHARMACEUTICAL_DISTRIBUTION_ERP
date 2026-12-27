@@ -11,7 +11,13 @@ export function RxPulseLogo({ size = 'md', showWordmark = true, subtitle, dark =
 
     return (
         <div className="inline-flex items-center gap-2.5">
-            <div className={`${boxSize} flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 shadow-sm ring-1 ring-white/15`}>
+            <div
+                className={`${boxSize} flex shrink-0 items-center justify-center rounded-xl shadow-sm`}
+                style={{
+                    background: 'linear-gradient(135deg, #FFB599 0%, #ff7347 100%)',
+                    boxShadow: '0 2px 8px rgba(255,115,71,0.35)',
+                }}
+            >
                 <svg viewBox="0 0 64 64" fill="none" className="h-6 w-6" aria-hidden="true">
                     <path
                         d="M10 34h11l5-14 8 26 6-16 4 4h10"
@@ -20,16 +26,22 @@ export function RxPulseLogo({ size = 'md', showWordmark = true, subtitle, dark =
                         strokeLinecap="round"
                         strokeLinejoin="round"
                     />
-                    <circle cx="51" cy="17" r="4.5" fill="#99f6e4" />
+                    <circle cx="51" cy="17" r="4.5" fill="rgba(255,255,255,0.8)" />
                 </svg>
             </div>
             {showWordmark && (
                 <div className="leading-tight">
-                    <div className={`${textSize} font-bold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>
-                        Rx<span className="text-teal-400">Pulse</span>
+                    <div
+                        className={`${textSize} font-bold tracking-tight`}
+                        style={{ color: dark ? '#FFEBE1' : '#111111' }}
+                    >
+                        Rx<span style={{ color: '#FFB599' }}>Pulse</span>
                     </div>
                     {subtitle && (
-                        <div className={`text-[11px] font-medium ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+                        <div
+                            className="text-[11px] font-medium"
+                            style={{ color: dark ? 'rgba(255,181,153,0.6)' : '#8c5537' }}
+                        >
                             {subtitle}
                         </div>
                     )}
@@ -38,4 +50,3 @@ export function RxPulseLogo({ size = 'md', showWordmark = true, subtitle, dark =
         </div>
     );
 }
-

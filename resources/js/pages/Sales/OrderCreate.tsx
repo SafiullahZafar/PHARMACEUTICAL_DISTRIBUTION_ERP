@@ -3,6 +3,19 @@ import { FormEvent } from 'react';
 import { Money } from '@/components/Money';
 import AppLayout from '@/layouts/AppLayout';
 
+const inputStyle = {
+    border: '1px solid rgba(255,181,153,0.5)',
+    background: '#fff5f0',
+    color: '#111111',
+    borderRadius: 10,
+    padding: '8px 12px',
+    fontSize: 14,
+    width: '100%',
+    outline: 'none',
+};
+
+const labelStyle = { display: 'block', marginBottom: 4, fontSize: 11, fontWeight: 600, color: '#3d261a', textTransform: 'uppercase' as const, letterSpacing: '0.05em' };
+
 export default function OrderCreate({ customers, products }: any) {
     const { data, setData, post, processing } = useForm({
         customer_id: customers[0]?.id ?? '',
@@ -20,14 +33,20 @@ export default function OrderCreate({ customers, products }: any) {
 
     return (
         <AppLayout title="New Sales Order (FEFO Allocation)">
-            <form onSubmit={submit} className="mx-auto max-w-3xl space-y-5 rounded-xl border border-slate-200 bg-white p-6">
+            <form
+                onSubmit={submit}
+                className="mx-auto max-w-3xl space-y-5 rounded-2xl p-6 shadow-sm"
+                style={{ background: 'white', border: '1px solid rgba(255,181,153,0.25)' }}
+            >
+                <h2 className="text-base font-bold" style={{ color: '#111111' }}>New Sales Order</h2>
+
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label className="mb-1 block text-xs font-medium text-slate-600">Customer</label>
+                        <label style={labelStyle}>Customer</label>
                         <select
                             value={data.customer_id}
                             onChange={(e) => setData('customer_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                            style={inputStyle}
                         >
                             {customers.map((c: any) => (
                                 <option key={c.id} value={c.id}>{c.name} (Limit: {c.credit_limit})</option>
@@ -35,19 +54,23 @@ export default function OrderCreate({ customers, products }: any) {
                         </select>
                     </div>
                     <div>
-                        <label className="mb-1 block text-xs font-medium text-slate-600">Order Date</label>
+                        <label style={labelStyle}>Order Date</label>
                         <input
                             type="date"
                             value={data.order_date}
                             onChange={(e) => setData('order_date', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                            style={inputStyle}
                         />
                     </div>
                 </div>
 
                 <div className="space-y-3">
                     {data.lines.map((line, idx) => (
-                        <div key={idx} className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
+                        <div
+                            key={idx}
+                            className="grid gap-3 rounded-xl p-3 sm:grid-cols-3"
+                            style={{ background: '#fff5f0', border: '1px solid rgba(255,181,153,0.3)' }}
+                        >
                             <select
                                 value={line.product_id}
                                 onChange={(e) => {
@@ -57,7 +80,7 @@ export default function OrderCreate({ customers, products }: any) {
                                     if (prod) next[idx].unit_price = prod.default_sale_price;
                                     setData('lines', next);
                                 }}
-                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+                                style={{ ...inputStyle, background: 'white' }}
                             >
                                 {products.map((p: any) => (
                                     <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>
@@ -72,7 +95,7 @@ export default function OrderCreate({ customers, products }: any) {
                                     next[idx].qty_ordered = Number(e.target.value);
                                     setData('lines', next);
                                 }}
-                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+                                style={{ ...inputStyle, background: 'white' }}
                                 placeholder="Qty"
                             />
                             <input
@@ -84,18 +107,38 @@ export default function OrderCreate({ customers, products }: any) {
                                     next[idx].unit_price = Number(e.target.value);
                                     setData('lines', next);
                                 }}
-                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+                                style={{ ...inputStyle, background: 'white' }}
                                 placeholder="Unit Price"
                             />
                         </div>
                     ))}
+
+                    <button
+                        type="button"
+                        onClick={() => setData('lines', [...data.lines, { product_id: products[0]?.id ?? '', qty_ordered: 1, unit_price: products[0]?.default_sale_price ?? 0 }])}
+                        className="rounded-xl px-3 py-2 text-xs font-medium transition"
+                        style={{ border: '1px solid rgba(255,181,153,0.4)', color: '#7a260f', background: '#fff5f0' }}
+                    >
+                        + Add Line
+                    </button>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-                    <div className="text-sm font-semibold">
-                        Order Total: <Money amount={total} className="text-lg text-teal-700" />
+                <div
+                    className="flex items-center justify-between pt-4"
+                    style={{ borderTop: '1px solid rgba(255,181,153,0.2)' }}
+                >
+                    <div className="text-sm font-semibold" style={{ color: '#3d261a' }}>
+                        Order Total:{' '}
+                        <span className="text-lg" style={{ color: '#c44420' }}>
+                            <Money amount={total} />
+                        </span>
                     </div>
-                    <button type="submit" disabled={processing} className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700">
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50"
+                        style={{ background: 'linear-gradient(135deg, #FFB599 0%, #ff7347 100%)', color: '#111111' }}
+                    >
                         Confirm & Reserve FEFO Stock
                     </button>
                 </div>
@@ -103,4 +146,3 @@ export default function OrderCreate({ customers, products }: any) {
         </AppLayout>
     );
 }
-

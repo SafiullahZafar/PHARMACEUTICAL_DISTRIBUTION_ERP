@@ -8,21 +8,45 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
     --font-urdu: 'Noto Nastaliq Urdu', 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --color-navy-950: #090f1d;
-    --color-navy-900: #0f172a;
-    --color-navy-800: #1e293b;
-    --color-teal-600: #0d9488;
-    --color-teal-700: #0f766e;
+
+    /* Brand palette */
+    --color-brand-50:  #fff5f0;
+    --color-brand-100: #FFEBE1;
+    --color-brand-200: #ffd4bc;
+    --color-brand-300: #FFB599;
+    --color-brand-400: #ff9470;
+    --color-brand-500: #ff7347;
+    --color-brand-600: #e85a2d;
+    --color-brand-700: #c44420;
+    --color-brand-800: #9e3317;
+    --color-brand-900: #7a260f;
+
+    /* Sidebar shades */
+    --color-sidebar-900: #2a1a10;
+    --color-sidebar-800: #3d261a;
+    --color-sidebar-700: #553422;
+    --color-sidebar-600: #6e432c;
+    --color-sidebar-500: #8c5537;
 }
 
 @layer base {
+    body {
+        background-color: #FFEBE1;
+        color: #111111;
+    }
+
     [dir='rtl'] body {
         font-family: var(--font-urdu);
     }
 
     :focus-visible {
-        outline: 2px solid #0d9488;
+        outline: 2px solid #FFB599;
         outline-offset: 2px;
+    }
+
+    ::selection {
+        background-color: #FFB599;
+        color: #111111;
     }
 }
 
@@ -37,5 +61,8 @@
 @media print {
     .no-print {
         display: none !important;
+    }
+    body {
+        background-color: white !important;
     }
 }
