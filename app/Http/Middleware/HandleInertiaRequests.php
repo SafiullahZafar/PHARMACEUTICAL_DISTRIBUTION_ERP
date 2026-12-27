@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Domains\Tenancy\Models\Branch;
+use App\Domains\Tenancy\Models\PlatformMessage;
 use App\Domains\Tenancy\Services\CompanyContext;
+use App\Domains\Tenancy\Services\ModuleRegistry;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -50,6 +52,15 @@ class HandleInertiaRequests extends Middleware
             }
         }
 
+        $tenant = $context->tenant();
+        $platformMessages = ($user && $tenant)
+            ? PlatformMessage::where('tenant_id', $tenant->id)
+                ->where('is_read', false)
+                ->latest()
+                ->limit(5)
+                ->get(['id', 'subject', 'body', 'severity', 'created_at'])
+            : [];
+
         return [
             ...parent::share($request),
             'auth' => [
@@ -57,7 +68,8 @@ class HandleInertiaRequests extends Middleware
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $membership?->role_name,
+                    'role' => $user->hasRole('platform_operator') ? 'platform_operator' : $membership?->role_name,
+                    'is_super_admin' => $user->hasRole('platform_operator'),
                     'permissions' => $user->getAllPermissions()->pluck('name')->values(),
                 ] : null,
             ],
@@ -72,6 +84,14 @@ class HandleInertiaRequests extends Middleware
                     'locale' => $locale,
                     'setup_completed' => $company->setup_completed_at !== null,
                     'branding' => $company->branding ?? ['display_name' => $company->name],
+                ] : null,
+                'tenant' => $tenant ? [
+                    'id' => $tenant->id,
+                    'name' => $tenant->name,
+                    'plan' => $tenant->plan,
+                    'is_demo' => $tenant->is_demo,
+                    'demo_code' => $tenant->demo_code,
+                    'enabled_modules' => $tenant->enabled_modules ?? ModuleRegistry::defaultKeys(),
                 ] : null,
                 'branch' => $context->branch() ? [
                     'id' => $context->branch()->id,
@@ -88,6 +108,7 @@ class HandleInertiaRequests extends Middleware
                 'locale' => $locale,
                 'rtl' => $locale === 'ur',
             ],
+            'platformMessages' => $platformMessages,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

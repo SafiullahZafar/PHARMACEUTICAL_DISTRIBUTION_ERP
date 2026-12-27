@@ -18,6 +18,9 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'resources/js'),
         },
     },
+    build: {
+        sourcemap: false,
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

@@ -105,7 +105,7 @@ interface Props {
 
 /* ─── Shared style tokens ────────────────────────────────── */
 const card = { background: 'white', border: '1px solid rgba(255,181,153,0.2)' } as const;
-const th   = { color: '#8c5537' } as const;
+const th = { color: '#8c5537' } as const;
 const rowB = { borderBottom: '1px solid rgba(255,181,153,0.1)' } as const;
 
 /* ─── Stat tile ─────────────────────────────────────────── */
@@ -218,35 +218,35 @@ export default function OwnerDashboard({
 
     /* ---- KPI data — no accent field needed anymore ---- */
     const financialKpis = [
-        { label: 'Net Sales',        value: metrics.net_sales,            href: '/sales/invoices',         sub: `Returns: ${formatMoney(metrics.sales_returns, currency)}`,                                              icon: Receipt      },
-        { label: 'Gross Profit',     value: metrics.gross_profit,         href: '/accounting/ledger',      sub: metrics.gross_margin_pct != null ? `Margin: ${metrics.gross_margin_pct}%` : 'No margin data',           icon: TrendingUp   },
-        { label: 'Net Profit',       value: metrics.net_profit,           href: '/accounting/ledger',      sub: `Expenses: ${formatMoney(metrics.operating_expenses, currency)}`,                                        icon: Landmark     },
-        { label: 'Receivables (AR)', value: metrics.accounts_receivable,  href: '/sales/invoices',         sub: 'Open customer balances',                                                                               icon: Wallet       },
+        { label: 'Net Sales', value: metrics.net_sales, href: '/sales/invoices', sub: `Returns: ${formatMoney(metrics.sales_returns, currency)}`, icon: Receipt },
+        { label: 'Gross Profit', value: metrics.gross_profit, href: '/accounting/ledger', sub: metrics.gross_margin_pct != null ? `Margin: ${metrics.gross_margin_pct}%` : 'No margin data', icon: TrendingUp },
+        { label: 'Net Profit', value: metrics.net_profit, href: '/accounting/ledger', sub: `Expenses: ${formatMoney(metrics.operating_expenses, currency)}`, icon: Landmark },
+        { label: 'Receivables (AR)', value: metrics.accounts_receivable, href: '/sales/invoices', sub: 'Open customer balances', icon: Wallet },
     ];
 
     const cashKpis = [
-        { label: 'Cash in Till',  value: metrics.cash_in_till,       href: '/treasury/rider-custody', sub: `Bank: ${formatMoney(metrics.bank_cash, currency)}`,                icon: Banknote     },
-        { label: 'Rider Custody', value: metrics.rider_custody,      href: '/treasury/rider-custody', sub: 'Pending handover',                                                icon: Truck        },
-        { label: 'Payables (AP)', value: metrics.accounts_payable,   href: '/payables/bills',         sub: `GRNI: ${formatMoney(metrics.grni, currency)}`,                    icon: ClipboardList},
-        { label: 'Total Equity',  value: metrics.total_equity,       href: '/accounting/ledger',      sub: `Liabilities: ${formatMoney(metrics.total_liabilities, currency)}`, icon: Scale        },
+        { label: 'Cash in Till', value: metrics.cash_in_till, href: '/treasury/rider-custody', sub: `Bank: ${formatMoney(metrics.bank_cash, currency)}`, icon: Banknote },
+        { label: 'Rider Custody', value: metrics.rider_custody, href: '/treasury/rider-custody', sub: 'Pending handover', icon: Truck },
+        { label: 'Payables (AP)', value: metrics.accounts_payable, href: '/payables/bills', sub: `GRNI: ${formatMoney(metrics.grni, currency)}`, icon: ClipboardList },
+        { label: 'Total Equity', value: metrics.total_equity, href: '/accounting/ledger', sub: `Liabilities: ${formatMoney(metrics.total_liabilities, currency)}`, icon: Scale },
     ];
 
     /* ---- Bar chart ---- */
     const profitData = [
-        { name: 'Gross Sales',  v: metrics.gross_sales },
-        { name: 'Net Sales',    v: metrics.net_sales },
-        { name: 'COGS',         v: metrics.net_cogs },
+        { name: 'Gross Sales', v: metrics.gross_sales },
+        { name: 'Net Sales', v: metrics.net_sales },
+        { name: 'COGS', v: metrics.net_cogs },
         { name: 'Gross Profit', v: metrics.gross_profit },
-        { name: 'Expenses',     v: metrics.operating_expenses },
-        { name: 'Net Profit',   v: metrics.net_profit },
+        { name: 'Expenses', v: metrics.operating_expenses },
+        { name: 'Net Profit', v: metrics.net_profit },
     ];
     const barColors = ['#FFB599', '#ff9470', '#e85a2d', '#c44420', '#7a260f', '#3d261a'];
 
     /* ---- Donut ---- */
     const stockPie = [
-        { name: 'Saleable',   value: metrics.stock_qty.saleable,   color: '#FFB599' },
-        { name: 'Available',  value: metrics.stock_qty.available,  color: '#ff7347' },
-        { name: 'Held/QA',    value: metrics.stock_qty.held,       color: '#fde68a' },
+        { name: 'Saleable', value: metrics.stock_qty.saleable, color: '#FFB599' },
+        { name: 'Available', value: metrics.stock_qty.available, color: '#ff7347' },
+        { name: 'Held/QA', value: metrics.stock_qty.held, color: '#fde68a' },
         { name: 'In Transit', value: metrics.stock_qty.in_transit, color: '#93c5fd' },
     ].filter(d => d.value > 0);
 
@@ -405,14 +405,14 @@ export default function OwnerDashboard({
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                         {[
-                            { label: 'New Order',    href: '/sales/orders/create',    icon: Receipt      },
-                            { label: 'Receive GRN',  href: '/receiving',              icon: Package      },
-                            { label: 'QA Release',   href: '/quality/release',        icon: ShieldCheck  },
-                            { label: 'Dispatch',     href: '/dispatch',               icon: Truck        },
-                            { label: 'Handover',     href: '/treasury/rider-custody', icon: Banknote     },
-                            { label: 'Post Expense', href: '/expenses',               icon: ClipboardList},
-                            { label: 'Lot Register', href: '/lots',                   icon: Activity     },
-                            { label: 'Audit Trail',  href: '/ops/audit-trail',        icon: RotateCcw    },
+                            { label: 'New Order', href: '/sales/orders/create', icon: Receipt },
+                            { label: 'Receive GRN', href: '/receiving', icon: Package },
+                            { label: 'QA Release', href: '/quality/release', icon: ShieldCheck },
+                            { label: 'Dispatch', href: '/dispatch', icon: Truck },
+                            { label: 'Handover', href: '/treasury/rider-custody', icon: Banknote },
+                            { label: 'Post Expense', href: '/expenses', icon: ClipboardList },
+                            { label: 'Lot Register', href: '/lots', icon: Activity },
+                            { label: 'Audit Trail', href: '/ops/audit-trail', icon: RotateCcw },
                         ].map(({ label, href, icon: Icon }) => (
                             <Link key={label} href={href} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition hover:opacity-90" style={{ background: '#FFF8F5', border: '1px solid rgba(255,181,153,0.3)', color: '#3d261a' }}>
                                 <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: '#FFB599' }} />
@@ -451,7 +451,7 @@ export default function OwnerDashboard({
                                 <Tooltip
                                     cursor={{ fill: 'rgba(255,181,153,0.07)' }}
                                     contentStyle={{ borderRadius: 12, border: '1px solid rgba(255,181,153,0.3)', background: 'white', color: '#111111', fontSize: 12 }}
-                                    formatter={(v: number) => [formatMoney(v, currency), 'Amount']}
+                                    formatter={(v: unknown) => [formatMoney(Number(v ?? 0), currency), 'Amount']}
                                 />
                                 <Bar dataKey="v" radius={[6, 6, 0, 0]}>
                                     {profitData.map((_, i) => <Cell key={i} fill={barColors[i % barColors.length]} />)}

@@ -5,15 +5,19 @@ use App\Http\Controllers\CatalogAndPartiesController;
 use App\Http\Controllers\CompanySettingsController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExtendedModulesController;
 use App\Http\Controllers\InventoryAndLotsController;
 use App\Http\Controllers\ReceivingAndQualityController;
 use App\Http\Controllers\ReturnsAndRecallController;
 use App\Http\Controllers\RiderController;
 use App\Http\Controllers\SalesAndDispatchController;
+use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TreasuryAndAccountingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect('/dashboard') : redirect('/login'));
+Route::get('/', fn () => auth()->check()
+    ? (auth()->user()->hasRole('platform_operator') ? redirect('/admin/dashboard') : redirect('/dashboard'))
+    : redirect('/login'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -83,4 +87,40 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/company', [CompanySettingsController::class, 'edit']);
     Route::put('/settings/company', [CompanySettingsController::class, 'update']);
     Route::get('/ops/audit-trail', [CompanySettingsController::class, 'auditTrail']);
+
+    // Platform Messages (Owner/Demo Inbox)
+    Route::post('/messages/{message}/read', [SuperAdminController::class, 'markMessageRead']);
+
+    // Extended Modules (Server-side Module Entitlements)
+    Route::get('/purchasing/orders', [ExtendedModulesController::class, 'purchaseOrders'])->middleware('module:po_three_way_match');
+    Route::post('/purchasing/orders', [ExtendedModulesController::class, 'storePurchaseOrder'])->middleware('module:po_three_way_match');
+    Route::get('/transfers', [ExtendedModulesController::class, 'transfers'])->middleware('module:transfers');
+    Route::post('/transfers', [ExtendedModulesController::class, 'storeTransfer'])->middleware('module:transfers');
+    Route::get('/fleet', [ExtendedModulesController::class, 'fleetAndGps'])->middleware('module:dispatch_gps');
+    Route::post('/fleet/vehicles', [ExtendedModulesController::class, 'storeVehicle'])->middleware('module:dispatch_gps');
+    Route::get('/banking', [ExtendedModulesController::class, 'banking'])->middleware('module:banking');
+    Route::post('/banking/accounts', [ExtendedModulesController::class, 'storeBankAccount'])->middleware('module:banking');
+    Route::get('/hr', [ExtendedModulesController::class, 'hrPayroll'])->middleware('module:hr_payroll');
+    Route::post('/hr/employees', [ExtendedModulesController::class, 'storeEmployee'])->middleware('module:hr_payroll');
+    Route::get('/assets', [ExtendedModulesController::class, 'assets'])->middleware('module:assets');
+    Route::post('/assets', [ExtendedModulesController::class, 'storeAsset'])->middleware('module:assets');
+    Route::get('/pricing-field', [ExtendedModulesController::class, 'pricingAndFieldSales'])->middleware('module:pricing');
+    Route::post('/pricing-field/rules', [ExtendedModulesController::class, 'storePriceRule'])->middleware('module:pricing');
+    Route::get('/portals-automation', [ExtendedModulesController::class, 'portalsAndAutomation'])->middleware('module:portals');
+
+    // Super Admin Console (Separate Pages)
+    Route::prefix('admin')->middleware('super_admin')->group(function () {
+        Route::get('/dashboard', [SuperAdminController::class, 'dashboard']);
+        Route::get('/owners', [SuperAdminController::class, 'owners']);
+        Route::post('/owners', [SuperAdminController::class, 'storeOwner']);
+        Route::get('/demos', [SuperAdminController::class, 'demos']);
+        Route::post('/demos', [SuperAdminController::class, 'storeDemo']);
+        Route::post('/tenants/{tenant}/modules', [SuperAdminController::class, 'updateModules']);
+        Route::post('/tenants/{tenant}/license', [SuperAdminController::class, 'updateLicense']);
+        Route::post('/tenants/{tenant}/regenerate-key', [SuperAdminController::class, 'regenerateLicenseKey']);
+        Route::get('/logs', [SuperAdminController::class, 'logs']);
+        Route::get('/messages', [SuperAdminController::class, 'messages']);
+        Route::post('/messages', [SuperAdminController::class, 'sendMessage']);
+        Route::get('/licensing', [SuperAdminController::class, 'licensing']);
+    });
 });

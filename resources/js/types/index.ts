@@ -17,6 +17,14 @@ export interface BranchSummary {
     is_head_office?: boolean;
 }
 
+export interface PlatformMessageItem {
+    id: number;
+    subject: string;
+    body: string;
+    severity: 'info' | 'warning' | 'urgent';
+    created_at: string;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     auth: {
@@ -25,11 +33,20 @@ export interface SharedProps {
             name: string;
             email: string;
             role: string | null;
+            is_super_admin?: boolean;
             permissions: string[];
         } | null;
     };
     context: {
         company: CompanySummary | null;
+        tenant?: {
+            id: number;
+            name: string;
+            plan: string;
+            is_demo: boolean;
+            demo_code: string | null;
+            enabled_modules: string[];
+        } | null;
         branch: BranchSummary | null;
         warehouse: { id: number; name: string; code: string } | null;
         available_companies: Array<{ id: number; name: string; code: string; role: string }>;
@@ -37,10 +54,10 @@ export interface SharedProps {
         locale: 'en' | 'ur';
         rtl: boolean;
     };
+    platformMessages?: PlatformMessageItem[];
     flash: {
         success?: string | null;
         error?: string | null;
     };
     errors: Record<string, string>;
 }
-

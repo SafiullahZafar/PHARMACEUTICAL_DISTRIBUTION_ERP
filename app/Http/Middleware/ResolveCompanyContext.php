@@ -15,6 +15,11 @@ class ResolveCompanyContext
     public function handle(Request $request, Closure $next): Response
     {
         if ($user = $request->user()) {
+            if ($request->session()->get('active_context_user_id') !== $user->id) {
+                $request->session()->forget(['active_company_id', 'active_branch_id']);
+                $request->session()->put('active_context_user_id', $user->id);
+            }
+
             $companyId = $request->session()->get('active_company_id');
             $branchId = $request->session()->get('active_branch_id');
 

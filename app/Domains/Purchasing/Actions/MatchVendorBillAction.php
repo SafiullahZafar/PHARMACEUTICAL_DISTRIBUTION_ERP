@@ -38,6 +38,14 @@ class MatchVendorBillAction
                 throw new DomainException("Bill amount ({$amount}) does not match GRN cost ({$grn->total_cost}).");
             }
 
+            // 3-way match check against Purchase Order if linked
+            if ($grn->purchase_order_id) {
+                $po = \App\Domains\Purchasing\Models\PurchaseOrder::with('lines')->find($grn->purchase_order_id);
+                if ($po && abs($amount - (float) $po->total_amount) > 0.01 && $amount > (float) $po->total_amount) {
+                    throw new DomainException("3-Way Match variance: Bill ({$amount}) exceeds PO total ({$po->total_amount}).");
+                }
+            }
+
             $bill = VendorBill::create([
                 'company_id' => $grn->company_id,
                 'branch_id' => $grn->branch_id,

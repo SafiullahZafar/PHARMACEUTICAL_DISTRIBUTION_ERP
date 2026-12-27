@@ -47,8 +47,14 @@ class AuthController extends Controller
         $audit->execute(
             event: 'auth.login',
             auditable: $user,
+            tenantId: $user->memberships()->first()?->tenant_id,
+            companyId: $user->memberships()->first()?->company_id,
             actorId: $user->id,
         );
+
+        if ($user->hasRole('platform_operator')) {
+            return redirect()->intended('/admin/dashboard');
+        }
 
         $membership = $user->memberships()->where('is_active', true)->first();
         if ($membership?->role_name === 'rider') {

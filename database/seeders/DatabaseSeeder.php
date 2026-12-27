@@ -23,6 +23,17 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RbacSeeder::class);
 
+        // Seed Super Admin from .env (never hardcoded in frontend JS)
+        $superAdminEmail = env('SUPER_ADMIN_EMAIL');
+        $superAdminPassword = env('SUPER_ADMIN_PASSWORD');
+        if ($superAdminEmail && $superAdminPassword) {
+            $superAdmin = User::firstOrCreate(
+                ['email' => $superAdminEmail],
+                ['name' => 'RxPulse Super Admin', 'password' => Hash::make($superAdminPassword)]
+            );
+            $superAdmin->syncRoles(['platform_operator']);
+        }
+
         $tenant = Tenant::firstOrCreate(
             ['slug' => 'pixora-pharma'],
             ['name' => 'Pixora Pharma Group', 'plan' => 'active', 'is_active' => true]
