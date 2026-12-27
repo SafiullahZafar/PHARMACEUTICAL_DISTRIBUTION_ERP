@@ -8,7 +8,6 @@ import {
     CheckSquare,
     ClipboardList,
     FileText,
-    Globe,
     LayoutDashboard,
     LogOut,
     LucideIcon,
@@ -383,21 +382,6 @@ export default function AppLayout({ title, children }: PropsWithChildren<{ title
                                 ))}
                             </select>
                         )}
-
-                        <button
-                            type="button"
-                            onClick={toggleLocale}
-                            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition"
-                            style={{
-                                border: '1px solid rgba(255,181,153,0.5)',
-                                background: 'rgba(255,255,255,0.7)',
-                                color: '#3d261a',
-                            }}
-                            title="Switch Language (EN / اردو)"
-                        >
-                            <Globe className="h-3.5 w-3.5" style={{ color: '#FFB599' }} />
-                            <span>{locale === 'en' ? 'EN' : 'اردو'}</span>
-                        </button>
                     </div>
                 </header>
 

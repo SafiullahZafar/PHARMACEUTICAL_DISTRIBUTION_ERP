@@ -17,6 +17,7 @@ import {
     TrendingUp,
     Wallet,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
     Bar,
     BarChart,
@@ -183,6 +184,23 @@ function SectionHead({ title, linkHref, linkLabel }: { title: string; linkHref?:
     );
 }
 
+/* ─── Greeting helpers ───────────────────────────────────── */
+function getGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+}
+
+function useLiveClock() {
+    const [now, setNow] = useState(new Date());
+    useEffect(() => {
+        const id = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(id);
+    }, []);
+    return now;
+}
+
 /* ─── Main component ─────────────────────────────────────── */
 export default function OwnerDashboard({
     metrics,
@@ -195,6 +213,8 @@ export default function OwnerDashboard({
 }: Props) {
     const { props } = usePage<SharedProps>();
     const currency = props.context.company?.base_currency ?? 'PKR';
+    const now = useLiveClock();
+    const firstName = props.auth?.user?.name?.split(' ')[0] ?? 'there';
 
     /* ---- KPI data — no accent field needed anymore ---- */
     const financialKpis = [
@@ -237,21 +257,53 @@ export default function OwnerDashboard({
     return (
         <AppLayout title="Owner Command Center">
 
+            {/* ══ GREETING BANNER ═════════════════════════════════════ */}
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <div className="text-4xl font-bold tracking-tight" style={{ color: '#111111' }}>
+                        {getGreeting()},{' '}
+                        <span style={{ color: '#c44420' }}>{firstName}</span> 👋
+                    </div>
+                    <div className="mt-2 text-base" style={{ color: '#8c5537' }}>
+                        {now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                        {' · '}
+                        <span className="tabular-nums font-medium" style={{ color: '#3d261a' }}>
+                            {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                        </span>
+                    </div>
+                </div>
+                <Link
+                    href="/sales/orders/create"
+                    className="rounded-xl px-4 py-2 text-sm font-semibold transition"
+                    style={{ background: 'linear-gradient(135deg,#FFB599 0%,#ff7347 100%)', color: '#111111' }}
+                >
+                    + New Order
+                </Link>
+            </div>
+
             {/* ══ STATUS BAR ══════════════════════════════════════════ */}
-            <div
-                className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3"
-                style={{ background: 'white', border: '1px solid rgba(255,181,153,0.2)' }}
-            >
-                <div className="flex flex-wrap items-center gap-5 text-xs" style={{ color: '#8c5537' }}>
-                    <span>Platform: <strong style={{ color: '#111111' }}>RxPulse</strong></span>
-                    <span>Currency: <strong style={{ color: '#111111' }}>{currency}</strong></span>
-                    <span>Timezone: <strong style={{ color: '#111111' }}>{props.context.company?.timezone}</strong></span>
-                    <span>Total Assets: <strong style={{ color: '#111111' }}><Money amount={metrics.total_assets} currency={currency} /></strong></span>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    {[
+                        { label: 'Platform', value: 'RxPulse' },
+                        { label: 'Currency', value: currency },
+                        { label: 'Timezone', value: props.context.company?.timezone ?? '—' },
+                        { label: 'Total Assets', value: <Money amount={metrics.total_assets} currency={currency} /> },
+                    ].map(({ label, value }) => (
+                        <div
+                            key={label}
+                            className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs"
+                            style={{ background: 'white', border: '1px solid rgba(255,181,153,0.2)', color: '#8c5537' }}
+                        >
+                            <span>{label}:</span>
+                            <strong style={{ color: '#111111' }}>{value}</strong>
+                        </div>
+                    ))}
                 </div>
                 <div className="flex items-center gap-2">
                     {exceptionCount > 0 && (
                         <span
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
                             style={{ background: '#fef2f2', color: '#7f1d1d', border: '1px solid #fecaca' }}
                         >
                             <AlertTriangle className="h-3.5 w-3.5" />
@@ -259,7 +311,7 @@ export default function OwnerDashboard({
                         </span>
                     )}
                     <span
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
                         style={metrics.gl_balanced
                             ? { background: '#f0fdf4', color: '#14532d', border: '1px solid #bbf7d0' }
                             : { background: '#fef2f2', color: '#7f1d1d', border: '1px solid #fecaca' }}
