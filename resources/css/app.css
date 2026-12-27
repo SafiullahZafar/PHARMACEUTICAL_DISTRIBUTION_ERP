@@ -50,6 +50,28 @@
     }
 }
 
+/* ── Custom scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #FFEBE1;
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+    background: #FFB599;
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #ff9470;
+}
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #FFB599 #FFEBE1;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
