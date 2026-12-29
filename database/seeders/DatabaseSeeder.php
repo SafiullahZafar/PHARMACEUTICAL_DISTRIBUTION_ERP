@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Domains\Accounting\Actions\SeedDefaultChartOfAccountsAction;
 use App\Domains\Catalog\Models\Product;
 use App\Domains\Parties\Models\Party;
+use App\Domains\Tenancy\Actions\SeedDemoDataAction;
 use App\Domains\Tenancy\Models\Bin;
 use App\Domains\Tenancy\Models\Branch;
 use App\Domains\Tenancy\Models\Company;
@@ -123,10 +124,14 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        Till::firstOrCreate(
-            ['company_id' => $company->id, 'code' => 'TILL-01'],
-            ['branch_id' => $lhrBranch->id, 'name' => 'Lahore Main Cash Till', 'cashier_id' => $cashierUser?->id, 'current_balance' => 0]
-        );
+        $ownerUser = User::where('email', 'owner@pixora.test')->first();
+        if ($ownerUser && Product::where('company_id', $company->id)->count() < 10) {
+            Till::firstOrCreate(
+                ['company_id' => $company->id, 'code' => 'TILL-01'],
+                ['branch_id' => $lhrBranch->id, 'name' => 'Lahore Main Cash Till', 'cashier_id' => $cashierUser?->id, 'current_balance' => 0]
+            );
+            app(SeedDemoDataAction::class)->execute($company, $ownerUser);
+        }
 
         // Products
         Product::firstOrCreate(

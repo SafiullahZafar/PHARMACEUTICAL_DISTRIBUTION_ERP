@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogAndPartiesController;
 use App\Http\Controllers\CompanySettingsController;
@@ -83,7 +84,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/recalls', [ReturnsAndRecallController::class, 'recallsIndex']);
     Route::post('/recalls', [ReturnsAndRecallController::class, 'initiateRecall']);
 
-    // Settings & Ops
+    // Settings, Access Control & Ops
+    Route::get('/access/roles', [AccessControlController::class, 'index']);
+    Route::post('/access/users', [AccessControlController::class, 'storeStaff']);
+    Route::post('/access/roles/{role}/permissions', [AccessControlController::class, 'updateRolePermissions']);
+    Route::post('/access/memberships/{membership}', [AccessControlController::class, 'updateStaffRole']);
     Route::get('/settings/company', [CompanySettingsController::class, 'edit']);
     Route::put('/settings/company', [CompanySettingsController::class, 'update']);
     Route::get('/ops/audit-trail', [CompanySettingsController::class, 'auditTrail']);

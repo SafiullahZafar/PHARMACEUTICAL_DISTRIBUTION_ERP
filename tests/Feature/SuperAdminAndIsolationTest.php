@@ -63,6 +63,21 @@ class SuperAdminAndIsolationTest extends TestCase
         $this->assertEquals('demo_1', $demo1Data['tenant']->demo_code);
         $this->assertEquals('demo_2', $demo2Data['tenant']->demo_code);
 
+        // Verify demo_1 has 12+ seeded entries per module
+        $this->assertGreaterThanOrEqual(12, Product::where('company_id', $demo1Data['company']->id)->count());
+        $this->assertGreaterThanOrEqual(12, Party::where('company_id', $demo1Data['company']->id)->where('is_customer', true)->count());
+
+        // Owner can access /access/roles and manage staff + role permissions
+        $this->actingAs($demo1Data['owner'])->get('/access/roles')->assertOk();
+        $branch1 = $demo1Data['company']->branches()->first();
+        $this->actingAs($demo1Data['owner'])->post('/access/users', [
+            'name' => 'Demo1 Salesman',
+            'email' => 'sales.demo1@rxpulse.demo',
+            'password' => 'Password123',
+            'role_name' => 'sales_manager',
+            'branch_id' => $branch1->id,
+        ])->assertRedirect();
+
         // Creating a product in demo_1 must NOT appear in demo_2
         $this->actingAs($demo1Data['owner'])->post('/catalog/products', [
             'sku' => 'ONLY-DEMO-1',

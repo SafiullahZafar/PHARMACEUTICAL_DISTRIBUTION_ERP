@@ -2,8 +2,6 @@
 
 namespace App\Domains\Tenancy\Actions;
 
-use App\Domains\Catalog\Models\Product;
-use App\Domains\Parties\Models\Party;
 use App\Domains\Tenancy\Models\Tenant;
 use Illuminate\Support\Str;
 
@@ -38,37 +36,7 @@ class ProvisionIsolatedDemoAction
         );
 
         $company = $result['company'];
-
-        // Seed isolated sample catalog & parties inside this demo tenant only
-        Product::create([
-            'company_id' => $company->id,
-            'sku' => 'DEMO-MED-01',
-            'name' => 'Cefixime 400mg (Demo)',
-            'manufacturer_name' => 'RxPulse Labs',
-            'base_unit' => 'box',
-            'default_sale_price' => 120.00,
-            'tax_rate' => 0,
-        ]);
-
-        Party::create([
-            'company_id' => $company->id,
-            'code' => 'SUP-DEMO',
-            'name' => 'Demo Pharma Supplier',
-            'party_type' => 'supplier',
-            'is_supplier' => true,
-            'is_customer' => false,
-        ]);
-
-        Party::create([
-            'company_id' => $company->id,
-            'code' => 'CUS-DEMO',
-            'name' => 'Demo Wholesale Pharmacy',
-            'party_type' => 'wholesale',
-            'is_supplier' => false,
-            'is_customer' => true,
-            'credit_limit' => 250000.00,
-            'min_shelf_life_days' => 60,
-        ]);
+        app(SeedDemoDataAction::class)->execute($company, $result['owner']);
 
         return $result;
     }

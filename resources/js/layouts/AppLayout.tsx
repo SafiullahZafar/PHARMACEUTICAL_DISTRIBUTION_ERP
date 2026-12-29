@@ -121,6 +121,7 @@ const navGroups: Array<{ title: string; items: NavItem[] }> = [
             { href: '/catalog/products', label: 'Medicine Catalog', labelKey: 'nav.products', icon: Package },
             { href: '/customers', label: 'Wholesale & Clients', labelKey: 'nav.customers', icon: Users },
             { href: '/suppliers', label: 'Suppliers', labelKey: 'nav.suppliers', icon: Building2 },
+            { href: '/access/roles', label: 'Roles & Permissions', icon: ShieldCheck },
             { href: '/settings/company', label: 'Company Settings', labelKey: 'nav.settings', icon: Settings },
             { href: '/ops/audit-trail', label: 'Audit Trail', labelKey: 'nav.audit', icon: Activity },
         ],
