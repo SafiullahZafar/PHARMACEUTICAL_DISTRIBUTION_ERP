@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
-import { FormEvent } from 'react';
+import { ArrowRight, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react';
+import { FormEvent, useState } from 'react';
 import { RxPulseLogo } from '@/components/RxPulseLogo';
 
 interface DemoAccount {
@@ -15,6 +15,8 @@ export default function Login({ demoAccounts }: { demoAccounts: DemoAccount[] })
         password: 'password',
         remember: true,
     });
+
+    const [showPassword, setShowPassword] = useState(false);
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -130,20 +132,35 @@ export default function Login({ demoAccounts }: { demoAccounts: DemoAccount[] })
                             <label htmlFor="password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: '#3d261a' }}>
                                 Password
                             </label>
-                            <input
-                                id="password"
-                                type="password"
-                                value={data.password}
-                                onChange={(e) => setData('password', e.target.value)}
-                                className="w-full rounded-xl px-3.5 py-2.5 text-sm transition"
-                                style={{
-                                    border: '1px solid rgba(255,181,153,0.5)',
-                                    background: '#fff5f0',
-                                    color: '#111111',
-                                    outline: 'none',
-                                }}
-                                required
-                            />
+                            <div className="relative">
+                                <input
+                                    id="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    className="w-full rounded-xl px-3.5 py-2.5 pr-11 text-sm transition"
+                                    style={{
+                                        border: '1px solid rgba(255,181,153,0.5)',
+                                        background: '#fff5f0',
+                                        color: '#111111',
+                                        outline: 'none',
+                                    }}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(v => !v)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 transition"
+                                    style={{ color: '#FFB599' }}
+                                    tabIndex={-1}
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                >
+                                    {showPassword
+                                        ? <EyeOff className="h-4 w-4" />
+                                        : <Eye className="h-4 w-4" />
+                                    }
+                                </button>
+                            </div>
                         </div>
 
                         <button
